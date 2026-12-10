@@ -8,7 +8,7 @@ import {
 import { ensureSchema } from './db';
 import { sendEmail, toBase64 } from './email';
 import { signedPack } from './pdf';
-import { bankDetails, notify, paymentLines, paymentRoutes, requestOnSigning, syncProject, syncStale } from './payments';
+import { bankDetails, invoiceAttachment, notify, paymentLines, paymentRoutes, requestOnSigning, syncProject, syncStale } from './payments';
 import { paymentsEnabled } from './revolut';
 import { bankRoutes, bankStatus, syncBank } from './bank';
 import { dailyRoutes } from './daily';
@@ -724,7 +724,10 @@ const signContract: Handler = async (c, [id]) => {
   await notify(c, id, `Signed: ${project.name}`, `${name}, ${position}, signed the Statement of Work and Terms of Business.`);
 
   // Anything set to be paid on signing can now be paid.
-  await requestOnSigning(c, id).catch((err) => console.error('Could not request payments on signing', err));
+  const dueNow = await requestOnSigning(c, id).catch((err) => {
+    console.error('Could not request payments on signing', err);
+    return [] as string[];
+  });
 
   // The signature is saved at this point. Making the PDF and sending the email
   // must never undo it, so a failure here is only logged.
@@ -734,6 +737,8 @@ const signContract: Handler = async (c, [id]) => {
       ...contract, status: 'signed', signed_at: signedAt, signer_name: name, signer_position: position,
       signer_email: c.user!.email, signer_ip: ip, signer_ua: ua, signer_signature: signature || null,
     });
+    // Invoices for anything that became payable on signing, such as a deposit.
+    const invoices = (await Promise.all(dueNow.map((lineId) => invoiceAttachment(c, lineId)))).filter((a) => a !== null);
     emailed = await sendEmail(c.env, {
       to: [c.user!.email, adminEmail(c.env)],
       subject: `Signed: ${project.name}`,
@@ -742,8 +747,9 @@ const signContract: Handler = async (c, [id]) => {
         '',
         'The signed copy is attached: the Statement of Work, our Terms of Business and the signature record in one PDF. You can also download it from the client area at any time:',
         `${c.url.origin}/portal`,
+        ...(invoices.length ? ['', `${invoices.length === 1 ? 'The invoice for the payment now due is' : 'The invoices for the payments now due are'} attached too. You can pay in the client area.`] : []),
       ].join('\n'),
-      attachments: [{ filename: 'signed-agreement.pdf', content: toBase64(pdf) }],
+      attachments: [{ filename: 'signed-agreement.pdf', content: toBase64(pdf) }, ...invoices],
     });
   } catch (err) {
     console.error('Signed pack or email failed', err);

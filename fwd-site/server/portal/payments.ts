@@ -108,12 +108,38 @@ async function makePayable(c: Ctx, line: PaymentLine): Promise<void> {
 }
 
 // Called when the client signs: anything set to "due on signing" becomes payable.
-export async function requestOnSigning(c: Ctx, projectId: string): Promise<void> {
+// Returns the ids of the lines it made payable, so the signed email can attach their invoices.
+export async function requestOnSigning(c: Ctx, projectId: string): Promise<string[]> {
   const lines = await c.db
     .prepare("SELECT * FROM payments WHERE project_id = ? AND status = 'planned' AND due_on = 'signing'")
     .bind(projectId)
     .all<PaymentLine>();
   for (const line of lines.results) await makePayable(c, line);
+  return lines.results.map((l) => l.id);
+}
+
+// The invoice PDF for a single payment, as it stands now (due or paid).
+async function oneOffPdf(c: Ctx, line: PaymentLine): Promise<Uint8Array> {
+  const project = await c.db.prepare('SELECT name, client_id FROM projects WHERE id = ?').bind(line.project_id).first<{ name: string; client_id: string }>();
+  const client = project && (await c.db.prepare('SELECT name, company FROM clients WHERE id = ?').bind(project.client_id).first<{ name: string; company: string }>());
+  return invoicePdf({
+    number: line.invoice_no!, issued: line.requested_at || line.created_at, projectName: project?.name ?? '',
+    clientName: client?.name ?? '', company: client?.company ?? '', description: line.label, amount: line.amount,
+    items: lineItems(line), paidAt: line.status === 'paid' ? line.paid_at : null, paidHow: line.paid_how,
+  });
+}
+
+// A single payment's invoice ready to attach to an email, or null if it has
+// none yet. Never throws: a missing attachment must not stop the email.
+export async function invoiceAttachment(c: Ctx, lineId: string): Promise<{ filename: string; content: string } | null> {
+  try {
+    const line = await c.db.prepare('SELECT * FROM payments WHERE id = ?').bind(lineId).first<PaymentLine>();
+    if (!line || line.kind !== 'one_off' || !line.invoice_no) return null;
+    return { filename: `${line.invoice_no}.pdf`, content: toBase64(await oneOffPdf(c, line)) };
+  } catch (err) {
+    console.error('Could not make invoice to attach', lineId, err);
+    return null;
+  }
 }
 
 // ---------- an invoice for each month of a monthly payment ----------
@@ -454,7 +480,8 @@ const requestLine: Handler = async (c, [lineId]) => {
   const what =
     line.kind === 'monthly'
       ? `It is time to set up the monthly payment for ${project.name}: ${line.label}, ${pounds(line.amount)} a month. The first payment is taken when you set it up, then on the same day each month.`
-      : `A payment is now due for ${project.name}: ${line.label}, ${pounds(line.amount)}. The invoice is in the client area.`;
+      : `A payment is now due for ${project.name}: ${line.label}, ${pounds(line.amount)}. The invoice is attached, and it is in the client area too.`;
+  const attachment = line.kind === 'one_off' ? await invoiceAttachment(c, line.id) : null;
   const sent = await sendEmail(c.env, {
     to: [login.email],
     subject: line.kind === 'monthly' ? `Set up your monthly payment: ${project.name}` : `Payment due: ${line.label}`,
@@ -462,6 +489,7 @@ const requestLine: Handler = async (c, [lineId]) => {
       `Hi ${login.name.split(' ')[0]},`, '', what, '',
       'You pay securely by card through Revolut. This link signs you in, works once and lasts 7 days:', '', link,
     ].join('\n'),
+    ...(attachment ? { attachments: [attachment] } : {}),
   });
   return json({ ok: true, sent, ...(c.env.PORTAL_DEV === '1' ? { devLink: link } : {}) });
 };
@@ -661,13 +689,7 @@ const checkout: Handler = async (c, [lineId]) => {
 const invoice: Handler = async (c, [lineId]) => {
   const line = await getLine(c, lineId);
   if (line.kind !== 'one_off' || !line.invoice_no) throw new HttpError(404, 'not_found');
-  const project = await getProject(c, line.project_id);
-  const client = await c.db.prepare('SELECT name, company FROM clients WHERE id = ?').bind(project.client_id).first<{ name: string; company: string }>();
-  const pdf = await invoicePdf({
-    number: line.invoice_no, issued: line.requested_at || line.created_at, projectName: project.name,
-    clientName: client?.name ?? '', company: client?.company ?? '', description: line.label, amount: line.amount,
-    items: lineItems(line), paidAt: line.status === 'paid' ? line.paid_at : null, paidHow: line.paid_how,
-  });
+  const pdf = await oneOffPdf(c, line);
   return new Response(pdf as unknown as BodyInit, {
     headers: {
       'Content-Type': 'application/pdf',

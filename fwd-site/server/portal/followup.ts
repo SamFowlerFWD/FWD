@@ -10,7 +10,7 @@
 
 import { HttpError, clean, json, now, pounds, readJson } from './core';
 import { sendEmail } from './email';
-import { notify } from './payments';
+import { invoiceAttachment, notify } from './payments';
 import { type Ctx, type Handler, type Route, clientLogin, getContract, getProject, loginLink, record } from './router';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -81,6 +81,7 @@ const remind: Handler = async (c, [id]) => {
 
   let key = what;
   let subject = '';
+  let attachments: { filename: string; content: string }[] | undefined;
   let lines: string[] = [];
   let logged = '';
   if (what === 'sign') {
@@ -117,6 +118,13 @@ const remind: Handler = async (c, [id]) => {
           : `A quick nudge: ${line.label} (${pounds(line.amount)}) for ${project.name} is still to pay. You can pay it here:`,
     ];
     logged = `to pay ${line.label}`;
+    if (!monthly) {
+      const invoice = await invoiceAttachment(c, line.id);
+      if (invoice) {
+        attachments = [invoice];
+        lines.push('The invoice is attached.');
+      }
+    }
   } else {
     throw new HttpError(422, 'invalid');
   }
@@ -133,6 +141,7 @@ const remind: Handler = async (c, [id]) => {
       '',
       'The link signs you in, works once and lasts 7 days. Any questions, just reply to this email.',
     ].join('\n'),
+    attachments,
   });
   const dev = c.env.PORTAL_DEV === '1';
   if (sent || dev) {
