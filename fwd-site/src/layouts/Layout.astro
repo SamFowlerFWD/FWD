@@ -46,8 +46,8 @@ const pageTitle = isHomepage ? title : `${title} | FWD`;
     <link rel="apple-touch-icon" sizes="180x180" href="/fwd-logo.webp" />
     <meta name="generator" content={Astro.generator} />
 
-    <!-- Google Analytics (GA4) -->
-    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-THCJXTGRCM"></script>
+    <!-- Google Analytics (GA4). The library itself is loaded at the bottom of
+         this script, after the page has shown, so it never slows the first view. -->
     <script is:inline>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
@@ -87,6 +87,17 @@ const pageTitle = isHomepage ? title : `${title} | FWD`;
         var label = link.getAttribute('aria-label') || link.textContent || '';
         if (name) gtag('event', name, { link_text: label.replace(/\s+/g, ' ').trim().slice(0, 100) });
       }, true);
+
+      // Load the Analytics library a moment after the page has finished loading.
+      // Everything above is queued and sent as soon as it arrives.
+      window.addEventListener('load', function () {
+        setTimeout(function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-THCJXTGRCM';
+          document.head.appendChild(s);
+        }, 1500);
+      }, { once: true });
     </script>
 
     <!-- Primary Meta Tags -->
@@ -124,8 +135,7 @@ const pageTitle = isHomepage ? title : `${title} | FWD`;
     {noindex && <meta name="robots" content="noindex, nofollow" />}
 
     <!-- Performance hints -->
-    <link rel="preconnect" href="https://wa.me" />
-    <link rel="preconnect" href="https://www.googletagmanager.com" />
+    <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
     <link rel="dns-prefetch" href="https://www.google-analytics.com" />
 
     <!-- Schema.org markup for Google -->
