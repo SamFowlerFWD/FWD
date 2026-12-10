@@ -25,6 +25,32 @@ export interface PaymentLine {
   requested_at: string | null; paid_at: string | null; ended_at: string | null; paid_how: string | null;
   synced_at: string | null; created_at: string;
   method: 'standing_order' | null; reference: string | null;
+  items: string | null;
+}
+
+export interface InvoiceItem { text: string; amount: number }
+
+// The items on a single payment's invoice, or null when it has just one.
+export function lineItems(line: Pick<PaymentLine, 'items'>): InvoiceItem[] | null {
+  if (!line.items) return null;
+  try {
+    const items = JSON.parse(line.items) as InvoiceItem[];
+    return Array.isArray(items) && items.length ? items : null;
+  } catch {
+    return null;
+  }
+}
+
+// Checks the item rows Sam typed in. Each needs a description and an amount;
+// the payment's total is their sum, worked out here, never taken from the browser.
+function readItems(value: unknown): InvoiceItem[] {
+  if (!Array.isArray(value) || value.length < 2 || value.length > 30) throw new HttpError(422, 'bad_items');
+  return value.map((item) => {
+    const text = clean((item as { text?: unknown })?.text, 150);
+    const amount = Math.round(Number(String((item as { amount?: unknown })?.amount ?? '').replace(/[£,\s]/g, '')) * 100);
+    if (!text || !Number.isFinite(amount) || amount < 1 || amount > 5_000_000) throw new HttpError(422, 'bad_items');
+    return { text, amount };
+  });
 }
 
 export interface BankDetails { accountName: string; sortCode: string; accountNumber: string }
@@ -347,7 +373,7 @@ export async function paymentLines(c: Ctx, projectId: string) {
     invoices: invoices.results.filter((i) => i.payment_id === l.id).map((i) => ({
       number: i.invoice_no, period: i.period, amount: i.amount, ...(admin ? { emailed: Boolean(i.emailed_at) } : {}),
     })),
-    id: l.id, kind: l.kind, label: l.label, amount: l.amount, months: l.months, min_months: l.min_months,
+    id: l.id, kind: l.kind, label: l.label, amount: l.amount, items: lineItems(l), months: l.months, min_months: l.min_months,
     due_on: l.due_on, status: l.status, invoice_no: l.invoice_no, requested_at: l.requested_at,
     paid_at: l.paid_at, ended_at: l.ended_at,
     ...(admin ? { paid_how: l.paid_how, at_revolut: Boolean(l.order_id || l.subscription_id) } : {}),
@@ -375,15 +401,19 @@ const addLine: Handler = async (c, [id]) => {
   const kind = body.kind === 'monthly' ? 'monthly' : 'one_off';
   const label = clean(body.label, 100);
   if (!label) throw new HttpError(422, 'invalid');
+  // A single payment can list several items; its amount is then their total.
+  const items = kind === 'one_off' && body.items !== undefined && body.items !== null ? readItems(body.items) : null;
+  const total = items ? items.reduce((sum, i) => sum + i.amount, 0) : penceFrom(body.amount);
+  if (items && (total < 100 || total > 5_000_000)) throw new HttpError(422, 'bad_amount');
   const position = await c.db.prepare('SELECT COALESCE(MAX(position), 0) + 1 AS n FROM payments WHERE project_id = ?').bind(id).first<{ n: number }>();
   await c.db
-    .prepare('INSERT INTO payments (id, project_id, kind, label, amount, months, min_months, due_on, position, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .prepare('INSERT INTO payments (id, project_id, kind, label, amount, months, min_months, due_on, position, created_at, items) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
     .bind(
-      crypto.randomUUID(), id, kind, label, penceFrom(body.amount),
+      crypto.randomUUID(), id, kind, label, total,
       kind === 'monthly' ? wholeMonths(body.months) : null,
       kind === 'monthly' ? wholeMonths(body.minMonths) : null,
       body.dueOn === 'signing' ? 'signing' : 'manual',
-      position?.n ?? 0, now(),
+      position?.n ?? 0, now(), items ? JSON.stringify(items) : null,
     )
     .run();
   return json({ ok: true });
@@ -636,7 +666,7 @@ const invoice: Handler = async (c, [lineId]) => {
   const pdf = await invoicePdf({
     number: line.invoice_no, issued: line.requested_at || line.created_at, projectName: project.name,
     clientName: client?.name ?? '', company: client?.company ?? '', description: line.label, amount: line.amount,
-    paidAt: line.status === 'paid' ? line.paid_at : null, paidHow: line.paid_how,
+    items: lineItems(line), paidAt: line.status === 'paid' ? line.paid_at : null, paidHow: line.paid_how,
   });
   return new Response(pdf as unknown as BodyInit, {
     headers: {

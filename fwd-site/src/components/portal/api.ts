@@ -23,6 +23,7 @@ const MESSAGES: Record<string, string> = {
   not_configured: 'The client area is not switched on yet.',
   not_found: 'That could not be found.',
   bad_amount: 'Enter an amount in pounds, for example 450 or 1200.50.',
+  bad_items: 'Give every item a description and an amount in pounds, for example 250 or 99.50.',
   payment_started: 'That payment has already been paid or set up, so it cannot be changed here.',
   payments_running: 'This project has a monthly payment running. Cancel it first.',
   payments_not_configured: 'Online payment is not switched on yet.',
@@ -81,6 +82,7 @@ export const formatMoney = (pence: number) =>
 
 export interface PaymentLine {
   id: string; kind: 'one_off' | 'monthly'; label: string; amount: number;
+  items: { text: string; amount: number }[] | null;
   months: number | null; min_months: number | null; due_on: 'signing' | 'manual';
   status: 'planned' | 'requested' | 'paid' | 'active' | 'overdue' | 'cancelled' | 'finished';
   invoice_no: string | null; requested_at: string | null; paid_at: string | null; ended_at: string | null;

@@ -75,6 +75,7 @@ Private area at `/portal` where clients sign their agreement, fill in a brief an
 - Clients uploading a file, ticking a checklist item or leaving a note also notify Sam (`clientNews` in `server/portal/router.ts`), at most once per half hour for the same thing. No email is sent for these.
 - Following up (`server/portal/followup.ts`): the `views` table records the first and latest time a client opened their project page, the Statement of Work and the Terms, shown to Sam on the project page and as "read, not signed" on the projects page. Sam is notified the first time a client opens a sent Statement of Work. "Send a reminder" buttons (`src/components/portal/Remind.tsx`) email the client about an unsigned agreement, a missing brief, content still to send or a payment still to make. Reminders only ever go when Sam presses the button.
 - Website enquiries: the contact form (`functions/api/contact.ts`) still emails Sam, and also saves each enquiry (`server/portal/enquiries.ts`) so it shows on the projects page and is pushed to his phone.
+- A single payment can list several items on one invoice (`items` on the `payments` table, a JSON list; the amount is always their total, worked out on the server).
 - Database changes after go-live are added to `MIGRATIONS` in `server/portal/db.ts` and run once on the next request.
 - Run it locally with `npm run portal:dev` (port 8788). Sign-in links show on screen instead of being emailed. Never set `PORTAL_DEV` on the live site.
 

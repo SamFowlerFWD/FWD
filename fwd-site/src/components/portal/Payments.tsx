@@ -93,6 +93,20 @@ function MonthlyInvoices({ line }: { line: PaymentLine }) {
   );
 }
 
+// The items on a single payment with several, under its name.
+function ItemList({ line }: { line: PaymentLine }) {
+  if (!line.items?.length) return null;
+  return (
+    <ul className="mt-1 max-w-md space-y-0.5 text-sm text-slate-700">
+      {line.items.map((item, i) => (
+        <li key={i} className="flex justify-between gap-4 border-b border-dotted border-slate-200 pb-0.5">
+          <span>{item.text}</span><span className="whitespace-nowrap">{formatMoney(item.amount)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 // ---------- Sam's view ----------
 
 export function AdminPayments({ id, data, reload }: { id: string; data: ProjectData; reload: Reload }) {
@@ -132,9 +146,10 @@ function AdminLine({ id, data, line, clientEmail, locked, reload }: { id: string
   return (
     <li className="py-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
+        <div className="min-w-0 flex-1">
           <span className="font-semibold text-slate-900">{line.label}</span>{' '}
           <span className="text-slate-800">{perMonth(line)}</span>
+          <ItemList line={line} />
           {line.kind === 'monthly' && <span className="block text-sm text-slate-600">{termText(line)}</span>}
           {minEnd && line.status === 'active' && <span className="block text-sm text-slate-600">Minimum term ends {formatDate(minEnd.toISOString())}</span>}
           {line.method === 'standing_order' && <span className="block text-sm text-slate-600">Paid by standing order, reference {line.reference}</span>}
@@ -241,7 +256,14 @@ function AddPayment({ id, reload }: { id: string; reload: Reload }) {
   const [months, setMonths] = useState('');
   const [minMonths, setMinMonths] = useState('');
   const [dueOn, setDueOn] = useState<'signing' | 'manual'>('signing');
+  // Several items on one invoice: rows of description and amount.
+  const [itemised, setItemised] = useState(false);
+  const [items, setItems] = useState([{ text: '', amount: '' }, { text: '', amount: '' }]);
   const { busy, error, run, setError } = useAction();
+  const pence = (value: string) => Math.round(Number(value.replace(/[£,\s]/g, '')) * 100);
+  const itemsTotal = items.reduce((sum, i) => sum + (Number.isFinite(pence(i.amount)) ? pence(i.amount) : 0), 0);
+  const setItem = (i: number, key: 'text' | 'amount', value: string) =>
+    setItems((rows) => rows.map((row, n) => (n === i ? { ...row, [key]: value } : row)));
 
   const add = (body: Record<string, unknown>) => api(`/projects/${id}/payments`, { method: 'POST', body });
 
@@ -258,6 +280,10 @@ function AddPayment({ id, reload }: { id: string; reload: Reload }) {
         const depositPence = Math.round((total * percent) / 100);
         await add({ kind: 'one_off', label: `Deposit (${percent}% of ${formatMoney(total)})`, amount: depositPence / 100, dueOn: 'signing' });
         await add({ kind: 'one_off', label: 'Balance', amount: (total - depositPence) / 100, dueOn: 'manual' });
+      } else if (kind === 'one_off' && itemised) {
+        await add({ kind, label, items, dueOn });
+        setItems([{ text: '', amount: '' }, { text: '', amount: '' }]);
+        setItemised(false);
       } else if (kind === 'one_off') {
         await add({ kind, label, amount, dueOn });
       } else {
@@ -289,8 +315,39 @@ function AddPayment({ id, reload }: { id: string; reload: Reload }) {
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="What it is for" hint="The client sees this."><input className={inputClass} required value={label} onChange={(e) => setLabel(e.target.value)} placeholder={kind === 'monthly' ? 'Monthly services' : 'Setup fee'} /></Field>
-          <Field label={kind === 'monthly' ? 'Amount each month (£)' : 'Amount (£)'} hint="No VAT is added."><input className={inputClass} inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="450" /></Field>
+          <Field label="What it is for" hint="The client sees this."><input className={inputClass} required value={label} onChange={(e) => setLabel(e.target.value)} placeholder={kind === 'monthly' ? 'Monthly services' : itemised ? 'Website work, December' : 'Setup fee'} /></Field>
+          {kind === 'one_off' && itemised ? (
+            <fieldset className="space-y-2 sm:col-span-2">
+              <legend className="mb-1 font-medium text-slate-800">Items on the invoice</legend>
+              {items.map((item, i) => (
+                <div key={i} className="flex flex-wrap items-end gap-2">
+                  <label className="min-w-0 flex-1">
+                    <span className="sr-only">Item {i + 1} description</span>
+                    <input className={inputClass} required value={item.text} onChange={(e) => setItem(i, 'text', e.target.value)} placeholder={i === 0 ? 'New product pages' : 'Logo refresh'} />
+                  </label>
+                  <label className="w-32">
+                    <span className="sr-only">Item {i + 1} amount in pounds</span>
+                    <input className={inputClass} inputMode="decimal" required value={item.amount} onChange={(e) => setItem(i, 'amount', e.target.value)} placeholder="£" />
+                  </label>
+                  {items.length > 2 && (
+                    <Button variant="link" className="text-sm" onClick={() => setItems((rows) => rows.filter((_, n) => n !== i))}>
+                      Remove<span className="sr-only"> item {i + 1}</span>
+                    </Button>
+                  )}
+                </div>
+              ))}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Button variant="link" className="text-sm" disabled={items.length >= 30} onClick={() => setItems((rows) => [...rows, { text: '', amount: '' }])}>Add another item</Button>
+                <span className="text-sm font-semibold text-slate-800" aria-live="polite">Total {formatMoney(itemsTotal)}, no VAT added</span>
+              </div>
+              <Button variant="link" className="text-sm" onClick={() => setItemised(false)}>Just one amount instead</Button>
+            </fieldset>
+          ) : (
+            <Field label={kind === 'monthly' ? 'Amount each month (£)' : 'Amount (£)'} hint="No VAT is added."><input className={inputClass} inputMode="decimal" required value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="450" /></Field>
+          )}
+          {kind === 'one_off' && !itemised && (
+            <Button variant="link" className="text-sm sm:col-span-2 sm:justify-self-start" onClick={() => setItemised(true)}>List several items on this invoice</Button>
+          )}
           {kind === 'monthly' && (
             <>
               <Field label="How long it runs">
@@ -352,9 +409,10 @@ function ClientLine({ line, enabled, bank, reload }: { line: PaymentLine; enable
   return (
     <li className="rounded-xl border border-slate-200 p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
+        <div className="min-w-0 flex-1">
           <h3 className="font-semibold text-slate-900">{line.label}</h3>
           <p className="text-slate-800">{perMonth(line)}</p>
+          <ItemList line={line} />
           {line.kind === 'monthly' && <p className="text-sm text-slate-600">{termText(line)}.</p>}
         </div>
         <StatusPill line={line} />

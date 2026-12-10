@@ -145,6 +145,10 @@ const MIGRATIONS: string[][] = [
       project_id TEXT NOT NULL, what TEXT NOT NULL, first_at TEXT NOT NULL, last_at TEXT NOT NULL,
       PRIMARY KEY (project_id, what))`,
   ],
+  // 12: a single payment can list several items on its invoice. items is a
+  // JSON list of { text, amount } (amount in pence) that adds up to amount;
+  // NULL for a payment with one item, described by its label.
+  [`ALTER TABLE payments ADD COLUMN items TEXT`],
 ];
 
 let ready = false;

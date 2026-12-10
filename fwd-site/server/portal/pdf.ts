@@ -60,21 +60,21 @@ function drawFooter(page: PDFPage, font: PDFFont) {
 const safe = (text: string) =>
   text.replace(/[^\x20-\x7E\xA0-\xFF‘’“”–—•…€]/g, '?');
 
-function wrap(text: string, font: PDFFont, size: number): string[] {
+function wrap(text: string, font: PDFFont, size: number, width = WIDTH): string[] {
   const lines: string[] = [];
   let line = '';
   for (const word of text.split(' ')) {
     const attempt = line ? `${line} ${word}` : word;
-    if (font.widthOfTextAtSize(attempt, size) <= WIDTH) {
+    if (font.widthOfTextAtSize(attempt, size) <= width) {
       line = attempt;
       continue;
     }
     if (line) lines.push(line);
     // A single word wider than the page (a fingerprint, a long URL): break it by character.
     let rest = word;
-    while (font.widthOfTextAtSize(rest, size) > WIDTH) {
+    while (font.widthOfTextAtSize(rest, size) > width) {
       let cut = rest.length - 1;
-      while (cut > 1 && font.widthOfTextAtSize(rest.slice(0, cut), size) > WIDTH) cut--;
+      while (cut > 1 && font.widthOfTextAtSize(rest.slice(0, cut), size) > width) cut--;
       lines.push(rest.slice(0, cut));
       rest = rest.slice(cut);
     }
@@ -181,6 +181,8 @@ export interface InvoiceDetails {
   company: string;
   description: string;
   amount: number; // pence
+  // Several items on one invoice. Left out, the invoice has one line: the description.
+  items?: { text: string; amount: number }[] | null;
   paidAt: string | null;
   paidHow: string | null;
 }
@@ -238,8 +240,23 @@ export async function invoicePdf(inv: InvoiceDetails): Promise<Uint8Array> {
   write('Description', bold, 10.5, grey);
   rightText('Amount', y, bold, 10.5, grey);
   rule();
-  write(`${inv.description}: ${inv.projectName}`, regular, 11);
-  rightText(pounds(inv.amount), y, regular, 11);
+  if (inv.items?.length) {
+    // A heading for the whole invoice, then one line per item with its amount
+    // beside its first line. Long descriptions wrap short of the amounts.
+    write(`${inv.description}: ${inv.projectName}`, bold, 11, ink, 4);
+    for (const item of inv.items) {
+      const lines = wrap(safe(item.text), regular, 10.5, WIDTH - 90);
+      lines.forEach((line, i) => {
+        y -= 10.5 * 1.45;
+        page.drawText(line, { x: MARGIN, y, size: 10.5, font: regular, color: ink });
+        if (i === 0) rightText(pounds(item.amount), y, regular, 10.5);
+      });
+      y -= 3;
+    }
+  } else {
+    write(`${inv.description}: ${inv.projectName}`, regular, 11);
+    rightText(pounds(inv.amount), y, regular, 11);
+  }
   rule();
   write('Total', bold, 12);
   rightText(pounds(inv.amount), y, bold, 12);
