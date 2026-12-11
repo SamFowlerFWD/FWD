@@ -59,6 +59,7 @@ export interface ServicePage {
   };
   features: { heading: string; intro?: string; items: Feature[] };
   process?: { heading: string; intro?: string; steps: { title: string; text: string }[] };
+  /** Paragraphs are rendered as HTML, so they can hold links. */
   audience: { heading: string; paragraphs?: string[]; bullets?: string[] };
   /** Case studies, looked up by id in ./projects.ts. */
   projects?: {
@@ -94,7 +95,7 @@ export const servicePages: ServicePage[] = [
   // ------------------------------------------------------------------ Websites
   {
     service: 'websites',
-    title: 'Web Design in Norwich & Norfolk | Sam Fowler',
+    title: `Web Design in Norwich & Norfolk | From ${gbp(P.websites.starter)}`,
     description: `Web design for Norwich and Norfolk businesses by Sam Fowler, formerly Fowler Web Design. Fixed prices from ${gbp(P.websites.starter)}, built in 2 to 3 weeks, and you own everything.`,
     hero: {
       heading: 'Web Design in',
@@ -128,6 +129,7 @@ export const servicePages: ServicePage[] = [
       paragraphs: [
         "Perfect for small businesses, tradespeople, rural enterprises, and anyone who needs a professional online presence without the agency price tag. Whether you're a new business getting online for the first time or an established company with an outdated website, I can help.",
         "I've built websites for manufacturers, equestrian businesses, fitness companies, safety consultants, builders, and more across Norwich, Norfolk, and the wider UK. Every project gets the same level of care regardless of budget.",
+        "I'm based in Norwich and happy to meet in person anywhere around Norfolk, whether you're in the city, out towards King's Lynn or Cromer, or down near Diss. You deal with me from the first chat to launch day. If your business is over the border, I build <a href=\"/web-design-norfolk-suffolk\" class=\"text-ai-purple font-semibold hover:underline\">websites and software for Suffolk businesses</a> too.",
       ],
     },
     projects: {

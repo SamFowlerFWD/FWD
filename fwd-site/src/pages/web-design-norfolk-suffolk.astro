@@ -1,5 +1,7 @@
 ---
-// Local landing page for businesses in Norfolk and Suffolk.
+// Local landing page for Suffolk and Norfolk businesses, aimed at web
+// development and software. "Web design in Norwich and Norfolk" belongs to
+// /services/professional-websites, so the two pages don't compete in Google.
 // Prices come from src/data/services.ts; local projects are any in
 // src/data/projects.ts whose location is in Norfolk or Suffolk.
 import Layout from '../layouts/Layout.astro';
@@ -10,8 +12,8 @@ import { BUSINESS_ID, SAM_ID, SITE } from '../lib/schema';
 
 const path = '/web-design-norfolk-suffolk';
 const pageUrl = `${SITE}${path}`;
-const title = 'Web Design & Software in Norfolk and Suffolk';
-const description = `Websites, booking systems and custom software for Norfolk and Suffolk businesses, built by Sam Fowler in Norwich. Fixed prices from ${gbp(P.websites.starter)}, or pay monthly.`;
+const title = 'Web Development & Software in Suffolk and Norfolk';
+const description = `Websites, web-based systems and custom software for Suffolk and Norfolk businesses, built by Sam Fowler in Norwich. Fixed prices from ${gbp(P.websites.starter)}, or pay monthly.`;
 
 const waLink = `https://wa.me/447516330379?text=${encodeURIComponent("Hi Sam, I'd like to talk about a website for my business.")}`;
 
@@ -27,7 +29,11 @@ const prices = [
 const faqs = [
   {
     question: 'Do you work with businesses in Suffolk?',
-    answer: "Yes. I'm based in Norwich and work with businesses across Norfolk and Suffolk, as well as further afield. Most projects run over video calls, email and a private client area, so being in Ipswich, Bury St Edmunds or Lowestoft makes no difference to how we work together.",
+    answer: "Yes. I'm based in Norwich and work with businesses across Suffolk and Norfolk, as well as further afield. Most projects run over video calls, email and a private client area, so being in Ipswich, Bury St Edmunds or Lowestoft makes no difference to how we work together.",
+  },
+  {
+    question: 'Do you build web-based systems as well as websites?',
+    answer: `Yes, and it's a big part of what I do: booking systems, customer portals, quoting tools, internal dashboards, and automations that connect the tools you already use. Smaller apps start at ${gbp(P.apps.smaller)} and simple automations at ${gbp(P.automation.simple)}, with a fixed price agreed before any work starts.`,
   },
   {
     question: 'Can we meet in person?',
@@ -46,6 +52,10 @@ const faqs = [
     answer: "It's built to. Every site I make is fast, works well on phones, says clearly what you do and where you do it, and includes the structured data Google uses to understand a business. Your Google Business Profile and reviews matter just as much for local searches, and I'll show you how to get those right.",
   },
   {
+    question: 'Can you host and look after my website?',
+    answer: `Yes. Hosting and maintenance starts at ${gbp(P.hosting.standard)} a month, with daily backups, security updates, monitoring and support. If you'd rather host it yourself, that's fine too. There's no lock-in.`,
+  },
+  {
     question: 'Do I own my website?',
     answer: "If you pay for your site outright, you own it, and you can move it elsewhere whenever you like. On a monthly plan, your domain and content are always yours.",
   },
@@ -60,10 +70,10 @@ const prose = 'space-y-5 text-lg text-gray-700 leading-relaxed [&_a]:text-ai-pur
     <div class="absolute inset-0 bg-ai-mesh opacity-20"></div>
     <div class="container relative z-10 mx-auto px-6 lg:px-8">
       <div class="max-w-3xl mx-auto text-center text-white">
-        <p class="text-amber-400 font-semibold uppercase tracking-wider text-sm mb-4">Norfolk &amp; Suffolk</p>
-        <h1 class="text-4xl lg:text-5xl font-bold mb-6">Web Design and Software for Norfolk and Suffolk Businesses</h1>
+        <p class="text-amber-400 font-semibold uppercase tracking-wider text-sm mb-4">Suffolk &amp; Norfolk</p>
+        <h1 class="text-4xl lg:text-5xl font-bold mb-6">Web Development and Software for Suffolk and Norfolk Businesses</h1>
         <p class="text-xl text-gray-100 mb-8">
-          I'm Sam Fowler, a web developer in Norwich. I build websites, booking systems and the software small businesses run on, for clients across Norfolk, Suffolk and the rest of the UK. You deal with me from the first chat to launch day, and the price is fixed before any work starts.
+          I'm Sam Fowler, a web developer in Norwich. I build websites, booking systems and the web-based software small businesses run on, for clients across Suffolk, Norfolk and the rest of the UK. You deal with me from the first chat to launch day, and the price is fixed before any work starts.
         </p>
         <div class="flex flex-col sm:flex-row gap-4 justify-center">
           <a href={waLink} target="_blank" rel="noopener noreferrer" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-4 px-8 rounded-lg transition-colors shadow-lg inline-block">
@@ -87,10 +97,27 @@ const prose = 'space-y-5 text-lg text-gray-700 leading-relaxed [&_a]:text-ai-pur
             If you've looked for a website locally, you've probably found two options: an agency with an account manager and a price to match, or a DIY builder you end up wrestling with on a Sunday evening. I sit in between. One person doing the work properly, at a price a small business can justify.
           </p>
           <p>
-            I'm based in Norwich and happy to meet clients around Norfolk in person. Most of the work happens over video calls, email and a private client area where you sign your agreement, fill in a short brief and send your words and photos. So it works just as well whether you're in Norwich, Ipswich, Bury St Edmunds, Lowestoft or King's Lynn.
+            I'm based in Norwich and happy to meet clients around Norfolk in person. Most of the work happens over video calls, email and a private client area where you sign your agreement, fill in a short brief and send your words and photos. So it works just as well whether you're in Ipswich, Bury St Edmunds, Lowestoft, Newmarket, Felixstowe or Stowmarket.
           </p>
           <p>
             Everything is built to be found locally: fast pages, clear wording about what you do and where, the structured data Google uses to understand a business, and honest advice on the free things that matter most, like your Google Business Profile and reviews.
+          </p>
+          <p>
+            Looking for a website in Norwich or elsewhere in Norfolk? See <a href="/services/professional-websites">web design in Norwich and Norfolk</a>, with prices and recent Norfolk projects.
+          </p>
+        </div>
+
+        <!-- Systems, not just websites -->
+        <h2 class="text-3xl lg:text-4xl font-bold text-slate-900 mt-16 mb-8">Web-Based Systems, Not Just Websites</h2>
+        <div class={prose}>
+          <p>
+            Plenty of businesses don't need another brochure website. They need the thing behind it: online bookings that take payment, a customer portal, a quoting tool, or a system that stops the same details being typed into three different places.
+          </p>
+          <p>
+            That's most of what I build. <a href="/blog/building-fakenham-dog-field">Fakenham Dog Field</a> takes bookings and payments online and sends each customer a gate code, so the field runs with nobody on site. <a href="/equestrian/horsebox-businesses">Horsebox Hire Software</a> handles bookings, agreements and deposits for hire companies across the UK.
+          </p>
+          <p>
+            If a job eats hours of your week, have a look at <a href="/services/custom-app-development">custom apps</a> and <a href="/services/business-process-automation">business automation</a>. Or just tell me how things work now, and I'll tell you honestly whether software would help.
           </p>
         </div>
       </div>
@@ -198,7 +225,7 @@ const prose = 'space-y-5 text-lg text-gray-700 leading-relaxed [&_a]:text-ai-pur
             Use the Contact Form
           </a>
         </div>
-        <p class="text-sm text-gray-300 mt-6">Based in Norwich. Working with businesses across Norfolk, Suffolk and the UK.</p>
+        <p class="text-sm text-gray-300 mt-6">Based in Norwich. Working with businesses across Suffolk, Norfolk and the UK.</p>
       </div>
     </div>
   </section>
@@ -219,12 +246,12 @@ const prose = 'space-y-5 text-lg text-gray-700 leading-relaxed [&_a]:text-ai-pur
       {
         "@type": "Service",
         "@id": `${pageUrl}#service`,
-        "name": "Web design and software development in Norfolk and Suffolk",
-        "serviceType": "Web design",
+        "name": "Web development and software in Suffolk and Norfolk",
+        "serviceType": "Web development",
         "provider": { "@id": BUSINESS_ID },
         "areaServed": [
-          { "@type": "AdministrativeArea", "name": "Norfolk" },
           { "@type": "AdministrativeArea", "name": "Suffolk" },
+          { "@type": "AdministrativeArea", "name": "Norfolk" },
         ],
         "url": pageUrl,
       },

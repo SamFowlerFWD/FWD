@@ -205,7 +205,7 @@ const tick = 'M5 13l4 4L19 7';
       <div class="max-w-3xl mx-auto">
         <h2 class="text-3xl font-bold text-slate-900 mb-6">{page.audience.heading}</h2>
         {page.audience.paragraphs?.map((paragraph, i, all) => (
-          <p class={`text-gray-600 leading-relaxed ${i < all.length - 1 ? 'mb-4' : ''}`}>{paragraph}</p>
+          <p class={`text-gray-600 leading-relaxed ${i < all.length - 1 ? 'mb-4' : ''}`} set:html={paragraph} />
         ))}
         {page.audience.bullets && (
           <ul class="space-y-4">
