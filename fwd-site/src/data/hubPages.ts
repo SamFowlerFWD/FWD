@@ -194,7 +194,7 @@ export const hubPages: HubPage[] = [
     ],
     proofHeading: "The Closest Things I've Built",
     proof: [
-      "I'll be straight: I haven't built a system for a riding school or livery yard yet. But I've built the hard parts.",
+      "For livery yards, I've built my own app, <a href=\"https://thedigitalyard.co.uk/for-livery-yards\">The Digital Yard</a>: each horse's care records, livery bills and the yard record book. I haven't built lesson booking for a riding school yet, but I've built the hard parts.",
       "<a href=\"/blog/building-fakenham-dog-field\">Fakenham Dog Field</a> is private field hire. Customers book and pay online and get a gate code that only works during their slot, and the field runs with nobody on site. Swap the dogs for horses and it's arena hire.",
       "Horsebox Hire Software handles availability, pricing rules, held deposits and documents for hire companies, and Mill Saddlery's website takes booking requests for fittings.",
     ],
