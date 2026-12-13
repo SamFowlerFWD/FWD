@@ -31,3 +31,6 @@ test-results/
 .dev.vars
 .revolut-sandbox/
 .revolut-keys/
+
+# pages already sent to Bing by scripts/indexnow.mjs
+.indexnow-sent.json

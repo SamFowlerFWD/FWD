@@ -6,6 +6,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
+    "deploy": "astro build && CLOUDFLARE_ACCOUNT_ID=7b60dc867df57475de974e49866d013b wrangler pages deploy dist --project-name fwd-site --commit-dirty=true && node scripts/indexnow.mjs",
+    "indexnow": "node scripts/indexnow.mjs",
     "cron:deploy": "wrangler deploy --config cron-worker/wrangler.toml",
     "revolut:keys": "node scripts/revolut-signing-key.mjs",
     "portal:dev": "astro build && wrangler pages dev dist --port 8788 --d1 DB=fwd-portal-local --r2 FILES=fwd-portal-files-local --binding PORTAL_DEV=1",

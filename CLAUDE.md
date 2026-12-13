@@ -94,6 +94,4 @@ OPENAI_API_KEY=your_key_here    # For AI playground features
 
 ## Deployment
 
-The site can be deployed to:
-- Hostinger VPS (see HOSTINGER-SETUP.md)
-- Any static hosting with Node.js support for API routes
+The site is on Cloudflare Pages (project `fwd-site`, domain f-w-d.co.uk). Publish with `npm run deploy` from `fwd-site`: it builds, uploads, then tells Bing which pages changed (`scripts/indexnow.mjs`, using the key file in `public/`). `npm run indexnow -- --all` resends every page.
