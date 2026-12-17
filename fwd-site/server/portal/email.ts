@@ -56,6 +56,7 @@ export async function sendEmail(env: Env, email: Email): Promise<boolean> {
   const html = brandedHtml(email.text);
   if (!env.RESEND_API_KEY) {
     console.log(`[portal email, not sent: no RESEND_API_KEY] to=${email.to.join(',')} subject=${email.subject} attachments=${(email.attachments || []).map((a) => `${a.filename}:${a.content.length}`).join(',') || 'none'}`);
+    if (env.PORTAL_DEV === '1') console.log(text); // local testing only: shows what would have been sent
     return false;
   }
   try {

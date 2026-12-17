@@ -10,7 +10,7 @@
 
 import { HttpError, clean, json, now, pounds, readJson } from './core';
 import { sendEmail } from './email';
-import { invoiceAttachment, notify } from './payments';
+import { bankTransferText, invoiceAttachment, notify } from './payments';
 import { type Ctx, type Handler, type Route, clientLogin, getContract, getProject, loginLink, record } from './router';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -82,6 +82,7 @@ const remind: Handler = async (c, [id]) => {
   let key = what;
   let subject = '';
   let attachments: { filename: string; content: string }[] | undefined;
+  let afterLink: string[] = []; // paragraphs after the sign-in link, such as bank details
   let lines: string[] = [];
   let logged = '';
   if (what === 'sign') {
@@ -103,9 +104,9 @@ const remind: Handler = async (c, [id]) => {
     logged = 'about the content and access still to send';
   } else if (what === 'pay') {
     const line = await c.db
-      .prepare('SELECT id, kind, label, amount, status FROM payments WHERE id = ? AND project_id = ?')
+      .prepare('SELECT id, kind, label, amount, status, invoice_no FROM payments WHERE id = ? AND project_id = ?')
       .bind(clean(body.paymentId, 36), id)
-      .first<{ id: string; kind: string; label: string; amount: number; status: string }>();
+      .first<{ id: string; kind: string; label: string; amount: number; status: string; invoice_no: string | null }>();
     if (!line || (line.status !== 'requested' && line.status !== 'overdue')) throw new HttpError(409, 'nothing_to_remind');
     key = `pay:${line.id}`;
     const monthly = line.kind === 'monthly';
@@ -122,8 +123,11 @@ const remind: Handler = async (c, [id]) => {
       const invoice = await invoiceAttachment(c, line.id);
       if (invoice) {
         attachments = [invoice];
-        lines.push('The invoice is attached.');
+        lines[0] = lines[0].endsWith(' You can pay it here:')
+          ? lines[0].replace(' You can pay it here:', ' The invoice is attached, and you can pay it here:')
+          : `${lines[0]} The invoice is attached.`;
       }
+      afterLink = await bankTransferText(c, [line]);
     }
   } else {
     throw new HttpError(422, 'invalid');
@@ -140,6 +144,7 @@ const remind: Handler = async (c, [id]) => {
       link,
       '',
       'The link signs you in, works once and lasts 7 days. Any questions, just reply to this email.',
+      ...afterLink.flatMap((block) => ['', block]),
     ].join('\n'),
     attachments,
   });

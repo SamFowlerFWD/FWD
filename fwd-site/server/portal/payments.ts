@@ -126,7 +126,26 @@ async function oneOffPdf(c: Ctx, line: PaymentLine): Promise<Uint8Array> {
     number: line.invoice_no!, issued: line.requested_at || line.created_at, projectName: project?.name ?? '',
     clientName: client?.name ?? '', company: client?.company ?? '', description: line.label, amount: line.amount,
     items: lineItems(line), paidAt: line.status === 'paid' ? line.paid_at : null, paidHow: line.paid_how,
+    bank: line.status === 'paid' ? null : await bankDetails(c),
   });
+}
+
+// The lines an email adds so a client can pay by bank transfer instead of
+// card, one block per invoice. Empty when Sam has not saved his bank details.
+export async function bankTransferText(c: Ctx, invoices: { invoice_no: string | null; amount: number }[]): Promise<string[]> {
+  const bank = await bankDetails(c);
+  const due = invoices.filter((i) => i.invoice_no);
+  if (!bank || !due.length) return [];
+  return [
+    'To pay by bank transfer instead:',
+    [
+      `Account name: ${bank.accountName}`,
+      `Sort code: ${bank.sortCode}`,
+      `Account number: ${bank.accountNumber}`,
+      ...due.map((i) => (due.length === 1 ? `Amount: ${pounds(i.amount)}\nReference: ${i.invoice_no}` : `${pounds(i.amount)} with the reference ${i.invoice_no}`)),
+    ].join('\n'),
+    `Please use the reference exactly as shown, so your payment is matched to ${due.length === 1 ? 'the invoice' : 'each invoice'}.`,
+  ];
 }
 
 // A single payment's invoice ready to attach to an email, or null if it has
@@ -482,12 +501,15 @@ const requestLine: Handler = async (c, [lineId]) => {
       ? `It is time to set up the monthly payment for ${project.name}: ${line.label}, ${pounds(line.amount)} a month. The first payment is taken when you set it up, then on the same day each month.`
       : `A payment is now due for ${project.name}: ${line.label}, ${pounds(line.amount)}. The invoice is attached, and it is in the client area too.`;
   const attachment = line.kind === 'one_off' ? await invoiceAttachment(c, line.id) : null;
+  const fresh = line.kind === 'one_off' ? await c.db.prepare('SELECT invoice_no, amount FROM payments WHERE id = ?').bind(line.id).first<{ invoice_no: string | null; amount: number }>() : null;
+  const byBank = fresh ? await bankTransferText(c, [fresh]) : [];
   const sent = await sendEmail(c.env, {
     to: [login.email],
     subject: line.kind === 'monthly' ? `Set up your monthly payment: ${project.name}` : `Payment due: ${line.label}`,
     text: [
       `Hi ${login.name.split(' ')[0]},`, '', what, '',
-      'You pay securely by card through Revolut. This link signs you in, works once and lasts 7 days:', '', link,
+      'You can pay securely by card through Revolut. This link signs you in, works once and lasts 7 days:', '', link,
+      ...byBank.flatMap((block) => ['', block]),
     ].join('\n'),
     ...(attachment ? { attachments: [attachment] } : {}),
   });

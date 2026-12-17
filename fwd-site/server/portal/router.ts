@@ -8,7 +8,7 @@ import {
 import { ensureSchema } from './db';
 import { sendEmail, toBase64 } from './email';
 import { signedPack } from './pdf';
-import { bankDetails, invoiceAttachment, notify, paymentLines, paymentRoutes, requestOnSigning, syncProject, syncStale } from './payments';
+import { bankDetails, bankTransferText, invoiceAttachment, notify, paymentLines, paymentRoutes, requestOnSigning, syncProject, syncStale } from './payments';
 import { paymentsEnabled } from './revolut';
 import { bankRoutes, bankStatus, syncBank } from './bank';
 import { dailyRoutes } from './daily';
@@ -739,6 +739,10 @@ const signContract: Handler = async (c, [id]) => {
     });
     // Invoices for anything that became payable on signing, such as a deposit.
     const invoices = (await Promise.all(dueNow.map((lineId) => invoiceAttachment(c, lineId)))).filter((a) => a !== null);
+    const dueLines = dueNow.length
+      ? (await c.db.prepare(`SELECT invoice_no, amount FROM payments WHERE kind = 'one_off' AND id IN (${dueNow.map(() => '?').join(',')})`).bind(...dueNow).all<{ invoice_no: string | null; amount: number }>()).results
+      : [];
+    const byBank = await bankTransferText(c, dueLines);
     emailed = await sendEmail(c.env, {
       to: [c.user!.email, adminEmail(c.env)],
       subject: `Signed: ${project.name}`,
@@ -747,7 +751,8 @@ const signContract: Handler = async (c, [id]) => {
         '',
         'The signed copy is attached: the Statement of Work, our Terms of Business and the signature record in one PDF. You can also download it from the client area at any time:',
         `${c.url.origin}/portal`,
-        ...(invoices.length ? ['', `${invoices.length === 1 ? 'The invoice for the payment now due is' : 'The invoices for the payments now due are'} attached too. You can pay in the client area.`] : []),
+        ...(invoices.length ? ['', `${invoices.length === 1 ? 'The invoice for the payment now due is' : 'The invoices for the payments now due are'} attached too. You can pay by card in the client area.`] : []),
+        ...byBank.flatMap((block) => ['', block]),
       ].join('\n'),
       attachments: [{ filename: 'signed-agreement.pdf', content: toBase64(pdf) }, ...invoices],
     });

@@ -185,6 +185,8 @@ export interface InvoiceDetails {
   items?: { text: string; amount: number }[] | null;
   paidAt: string | null;
   paidHow: string | null;
+  // Sam's bank details, so an unpaid invoice can be paid by bank transfer.
+  bank?: { accountName: string; sortCode: string; accountNumber: string } | null;
 }
 
 const ukDate = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'long', year: 'numeric' });
@@ -266,8 +268,23 @@ export async function invoicePdf(inv: InvoiceDetails): Promise<Uint8Array> {
   if (inv.paidAt) {
     write(`Paid on ${ukDate(inv.paidAt)}${inv.paidHow ? ` by ${inv.paidHow === 'Revolut' ? 'card through Revolut' : inv.paidHow}` : ''}. Thank you.`, regular, 10.5);
   } else {
-    write('How to pay', bold, 10.5, grey);
-    write('Sign in to the client area at f-w-d.co.uk/portal and press Pay. Payment is taken securely by card through Revolut.', regular, 10.5);
+    write('How to pay', bold, 10.5, grey, 2);
+    write('By card', bold, 10.5);
+    write('Sign in to the client area at f-w-d.co.uk/portal and press Pay. Payment is taken securely through Revolut.', regular, 10.5, ink, 8);
+    if (inv.bank) {
+      write('By bank transfer', bold, 10.5);
+      const row = (name: string, value: string) => {
+        y -= 10.5 * 1.45;
+        page.drawText(safe(name), { x: MARGIN, y, size: 10.5, font: regular, color: grey });
+        page.drawText(safe(value), { x: MARGIN + 110, y, size: 10.5, font: name === 'Reference' ? bold : regular, color: ink });
+      };
+      row('Account name', inv.bank.accountName);
+      row('Sort code', inv.bank.sortCode);
+      row('Account number', inv.bank.accountNumber);
+      row('Reference', inv.number);
+      y -= 4;
+      write('Please use the reference exactly as shown, so your payment is matched to this invoice.', regular, 9, grey);
+    }
   }
 
   return pdf.save();
