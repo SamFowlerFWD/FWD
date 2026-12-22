@@ -4,7 +4,7 @@
 // Strings in `pricing.note` and `why.paragraphs` may contain simple <a> links.
 
 import type { ServiceKey } from './taxonomy';
-import { PRICES, gbp } from './services';
+import { PRICES, MONTHLY_FROM, gbp } from './services';
 
 const P = PRICES;
 
@@ -187,7 +187,7 @@ export const servicePages: ServicePage[] = [
       monthlyPlans: true,
     },
     related: [
-      { service: 'hosting', text: 'Keep your website running smoothly' },
+      { service: 'hosting', text: 'Pay monthly, from ' + gbp(MONTHLY_FROM) + ' a month' },
       { service: 'automation', text: 'Automate your business workflows' },
       { service: 'apps', text: 'Build something more complex' },
     ],
@@ -199,7 +199,7 @@ export const servicePages: ServicePage[] = [
       },
       {
         question: 'Can I pay monthly instead?',
-        answer: `Yes. Pay monthly starts from ${gbp(P.monthly.from)} a month with nothing upfront, for your website, hosting and small changes each month. From there I can be as involved as you want: marketing, getting you found on Google, systems that save you time, right up to being properly invested in how your business grows. We agree what's included and the monthly fee before we start.`,
+        answer: `Yes. Sole traders can have a website from ${gbp(P.monthly.allIn)} a month with nothing upfront, or ${gbp(P.monthly.booked)} a month with online booking and automatic review requests. Established firms with staff can start at ${gbp(P.monthly.bronze)} a month, adding enquiry capture, SEO and automation as they go. The plans are set out above.`,
       },
       {
         question: 'How long does it take to build a website?',
@@ -211,7 +211,7 @@ export const servicePages: ServicePage[] = [
       },
       {
         question: 'Do you provide hosting after the website is built?',
-        answer: `Yes. I offer hosting and maintenance plans starting from ${gbp(P.hosting.standard)}/month, which include daily backups, security updates, performance monitoring, and support. You can also host elsewhere if you prefer. There's no lock-in.`,
+        answer: `Yes. Every monthly plan includes hosting, security, backups and updates, from ${gbp(MONTHLY_FROM)} a month. You can also host elsewhere if you prefer.`,
       },
       {
         question: 'Can I update the website myself?',
@@ -290,7 +290,7 @@ export const servicePages: ServicePage[] = [
     related: [
       { service: 'websites', text: 'Pair automation with a modern website' },
       { service: 'apps', text: 'Build bespoke tools for your workflow' },
-      { service: 'hosting', text: 'Keep everything running smoothly' },
+      { service: 'hosting', text: 'Monthly plans with automation built in' },
     ],
     relatedMore: { label: 'View related projects on my work page', href: '/work' },
     faqs: [
@@ -417,7 +417,7 @@ export const servicePages: ServicePage[] = [
     related: [
       { service: 'websites', text: 'Need a website instead of an app?' },
       { service: 'automation', text: 'Automate workflows alongside your app' },
-      { service: 'hosting', text: 'Keep your app running smoothly' },
+      { service: 'hosting', text: 'Your website and Google looked after monthly' },
     ],
     relatedMore: { label: 'See all my projects', href: '/work' },
     faqs: [
@@ -447,7 +447,7 @@ export const servicePages: ServicePage[] = [
       },
       {
         question: 'Do you provide ongoing support after launch?',
-        answer: `Yes. Every project includes a post-launch support period. After that, I offer hosting and maintenance plans from ${gbp(P.hosting.standard)}/month that cover updates, bug fixes, and new features as your business grows. Many of my clients have been with me for years.`,
+        answer: `Yes. Every project includes a post-launch support period. After that, I can look after it for a monthly fee that covers hosting, updates, bug fixes and new features as your business grows, agreed to fit the app. Many of my clients have been with me for years.`,
       },
     ],
     cta: {
@@ -460,117 +460,6 @@ export const servicePages: ServicePage[] = [
       name: 'App Development in Norwich & Norfolk',
       serviceType: 'Mobile and web app development',
       description: `Custom web and mobile app development for businesses in Norwich, Norfolk and across the UK, including iOS and Android apps, booking systems and customer portals. Starting from ${gbp(P.apps.smaller)}.`,
-    },
-  },
-
-  // ------------------------------------------------------------------- Hosting
-  {
-    service: 'hosting',
-    title: `Website Hosting & Maintenance | From ${gbp(P.hosting.standard)}/month`,
-    description: `Reliable website hosting with daily backups, security updates, uptime monitoring, and UK-based support. Plans from ${gbp(P.hosting.standard)} per month.`,
-    hero: {
-      heading: 'Hosting &',
-      highlight: 'Maintenance',
-      intro: "Reliable hosting with daily backups, security updates, and support when you need it. I keep your website running so you don't have to think about it.",
-      secondary: { label: 'View Plans', href: '#pricing' },
-    },
-    features: {
-      heading: "What's Included",
-      intro: 'Everything your website needs to stay healthy and secure.',
-      items: [
-        { icon: '\u{1F4BE}', title: 'Daily Backups', description: 'Automatic daily backups stored securely, so your data is always safe.' },
-        { icon: '\u{1F512}', title: 'Security Updates', description: 'Regular security patches and updates to keep your site protected.' },
-        { icon: '\u{1F680}', title: 'Performance', description: 'Fast servers and optimisation to keep your site loading quickly.' },
-        { icon: '\u{1F4CA}', title: 'Monitoring', description: 'I keep an eye on your site and fix issues before they become problems.' },
-        { icon: '\u{1F6E1}\u{FE0F}', title: 'SSL Certificate', description: 'Free SSL certificate included for secure connections.' },
-        { icon: '\u{1F4E7}', title: 'Support', description: 'Email support when you need help or have questions about your site.' },
-      ],
-    },
-    process: {
-      heading: 'How It Works',
-      steps: [
-        { title: 'We Set Things Up', text: 'I migrate your existing site or set up hosting for your new build. No downtime during the switch.' },
-        { title: 'I Handle the Technical Side', text: "Backups, updates, security patches, and performance monitoring all happen automatically. You don't need to do a thing." },
-        { title: 'You Focus on Your Business', text: "If something needs attention, I sort it out. If you have questions, I'm here to help. Simple as that." },
-      ],
-    },
-    audience: {
-      heading: 'Who Is This For?',
-      paragraphs: [
-        'Hosting and maintenance is for any business that wants their website looked after properly without worrying about the technical side. Whether I built your site or someone else did, I can take care of backups, updates, and security so you can focus on running your business.',
-        "This is particularly popular with small business owners across Norwich, Norfolk and the UK who don't have an in-house IT team. Rather than paying hourly when something breaks, a monthly plan means your site is proactively maintained and issues are caught early.",
-      ],
-    },
-    pricing: {
-      heading: 'Hosting Plans',
-      intro: 'Simple monthly pricing. No contracts, cancel anytime.',
-      tiers: [
-        {
-          name: 'Standard',
-          audience: 'For small websites',
-          price: P.hosting.standard,
-          per: 'per month',
-          monthly: true,
-          features: ['Daily backups', 'SSL certificate', 'Security updates', 'Performance monitoring', 'Email support', 'Monthly reports'],
-          cta: 'Get Started',
-          schemaDescription: 'Daily backups, security updates, and email support',
-        },
-        {
-          name: 'Premium',
-          audience: 'For business websites',
-          price: P.hosting.premium,
-          per: 'per month',
-          monthly: true,
-          featured: true,
-          features: ['Everything in Standard', 'Priority support', 'Performance optimisation', 'Content updates (2/month)', 'Uptime monitoring', 'Weekly reports'],
-          cta: 'Get Started',
-          schemaDescription: 'Priority support, performance optimisation, and content updates',
-        },
-        {
-          name: 'Enterprise',
-          audience: 'For high-traffic sites',
-          price: null,
-          per: 'tailored to your needs',
-          features: ['Everything in Premium', 'Dedicated resources', 'Advanced security', 'Unlimited content updates', 'Phone support', 'Custom SLA'],
-          cta: 'Get in Touch',
-          schemaDescription: 'Dedicated resources, advanced security and a custom SLA',
-        },
-      ],
-      note: 'Already hosted elsewhere? I offer free migration to move your site over with no downtime.',
-    },
-    related: [
-      { service: 'websites', text: 'Need a new website to host?' },
-      { service: 'automation', text: 'Automate your business processes' },
-      { service: 'apps', text: 'Build a custom application' },
-    ],
-    faqs: [
-      {
-        question: "What's included in hosting?",
-        answer: 'Daily backups, security updates, performance monitoring, and email support. I keep your site running so you can focus on your business.',
-      },
-      {
-        question: 'Can I host elsewhere?',
-        answer: 'Yes. I build sites that can be hosted anywhere. Managed hosting through me is an option, not a requirement.',
-      },
-      {
-        question: 'What if my site goes down?',
-        answer: 'I monitor uptime and respond quickly to any issues. Most problems are resolved before you even notice them.',
-      },
-      {
-        question: 'Do I need a maintenance plan?',
-        answer: 'Not necessarily, but websites need regular updates to stay secure and perform well. Without maintenance, security vulnerabilities can develop over time.',
-      },
-    ],
-    cta: {
-      heading: 'Stop Worrying About Your Website',
-      text: 'Let me handle the hosting and maintenance while you focus on running your business.',
-      whatsapp: "Hi Sam, I'm interested in hosting for my website.",
-      secondary: WORK,
-    },
-    schema: {
-      name: 'Website Hosting & Maintenance',
-      serviceType: 'Website hosting and maintenance',
-      description: `Reliable website hosting with daily backups, security updates, and support for UK businesses. From ${gbp(P.hosting.standard)}/month.`,
     },
   },
 

@@ -5,7 +5,7 @@ import Layout from '../../layouts/Layout.astro';
 import SmartCTA from '../interactive/SmartCTA.astro';
 import FreshnessBadge from '../content/FreshnessBadge.astro';
 import MonthlyPlans from './MonthlyPlans.astro';
-import { SERVICES, PRICES, PAY_MONTHLY, fromPrice, gbp } from '../../data/services';
+import { SERVICES, allPlans, fromPrice, gbp } from '../../data/services';
 import { projects } from '../../data/projects';
 import type { ServicePage } from '../../data/servicePages';
 
@@ -54,12 +54,12 @@ const offers = [
     description: t.schemaDescription,
   })),
   ...(page.pricing.ranges ?? []).map(r => ({ name: r.name, price: r.price, monthly: false, description: r.schemaDescription })),
-  ...(page.pricing.monthlyPlans ? [{
-    name: 'Pay Monthly',
-    price: PRICES.monthly.from,
+  ...(page.pricing.monthlyPlans ? allPlans().map(plan => ({
+    name: `${plan.name} monthly plan`,
+    price: plan.monthly,
     monthly: true,
-    description: PAY_MONTHLY.schemaDescription,
-  }] : []),
+    description: plan.bestFor,
+  })) : []),
 ];
 
 const serviceSchema = {

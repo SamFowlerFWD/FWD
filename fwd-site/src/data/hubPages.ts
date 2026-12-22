@@ -2,7 +2,7 @@
 // Each one is rendered by src/pages/[hub]/[slug].astro using HubChildPage.astro.
 // Paragraphs in `problem`, `proof` and `costNote` may contain simple <a> links.
 import type { ServiceKey } from './taxonomy';
-import { PRICES as P, PAYMENT_PLANS_OVER, gbp } from './services';
+import { PRICES as P, PAYMENT_PLANS_OVER, MONTHLY_FROM, gbp } from './services';
 
 export type HubKey = 'equestrian' | 'engineering';
 
@@ -236,7 +236,7 @@ export const hubPages: HubPage[] = [
       { title: 'Clear next steps', text: "Area covered, prices or starting prices, and a booking or enquiry form, all easy to find." },
       { title: 'Webshops', text: "Product catalogues and shops for equine suppliers, with the detail trade buyers need." },
       { title: 'Booking built in', text: "Booking requests or full online booking, so the site takes work while you're working." },
-      { title: 'Hosting and care', text: `I host and look after the site from ${gbp(P.hosting.standard)} a month, so you're not on your own when something needs changing.` },
+      { title: 'Hosting and care', text: `I host and look after the site on a monthly plan from ${gbp(MONTHLY_FROM)} a month, so you're not on your own when something needs changing.` },
     ],
     proofHeading: 'Equestrian Sites I Look After',
     proof: [
@@ -282,7 +282,7 @@ export const hubPages: HubPage[] = [
       { title: 'Proof that sells', text: "Case studies, sectors, accreditations and photos of real work." },
       { title: 'Quote forms that ask the right questions', text: "Quantities, materials, drawings and dates, so you get a usable enquiry instead of 'please call me'." },
       { title: 'Built for search', text: "A page for each product and process, so buyers searching for exactly what you make can find you." },
-      { title: 'Hosting and support', text: `I keep it fast, secure and up to date from ${gbp(P.hosting.standard)} a month.` },
+      { title: 'Hosting and support', text: `I keep it fast, secure and up to date on a monthly plan, from ${gbp(P.monthly.bronze)} a month for established firms.` },
     ],
     proofHeading: 'Manufacturers I Work With',
     proof: [

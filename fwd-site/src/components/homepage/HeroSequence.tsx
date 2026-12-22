@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { PRICES, gbp } from '../../data/services';
+import { MONTHLY_FROM, gbp } from '../../data/services';
 
 // ─── Terminal ───────────────────────────────────────────────
 
@@ -276,7 +276,7 @@ export default function HeroSequence() {
                 <span className="bg-gradient-to-r from-amber-400 to-amber-300 bg-clip-text text-transparent">for businesses the agencies won't bother{'\u00a0'}with.</span>
               </h1>
               <p className="text-base sm:text-lg text-gray-300 max-w-xl mx-auto lg:mx-0 mb-4 sm:mb-7">
-                One developer, no middlemen. Fixed prices, or pay monthly from {gbp(PRICES.monthly.from)} with nothing upfront.
+                One developer, no middlemen. Fixed prices, or pay monthly from {gbp(MONTHLY_FROM)}.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-2.5 sm:gap-3">
                 <a href="https://wa.me/447516330379?text=Hi%20Sam%2C%20I%20found%20your%20website%20and%20I%27m%20interested%20in%20discussing%20a%20project." target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3 sm:px-8 sm:py-4 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold shadow-lg shadow-amber-500/20 hover:-translate-y-0.5 transition-all duration-200">

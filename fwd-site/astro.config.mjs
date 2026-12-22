@@ -42,7 +42,8 @@ export default defineConfig({
   output: 'static',
   redirects: {
     '/portfolio': '/work',
-    '/services/reliable-hosting-maintenance': '/services/hosting-maintenance',
+    '/services/reliable-hosting-maintenance': '/pricing#monthly',
+    '/services/hosting-maintenance': '/pricing#monthly',
     '/industries/equestrian': '/equestrian',
     '/industries/manufacturing': '/engineering',
     '/blog/building-ask-stephen': '/services/custom-app-development',

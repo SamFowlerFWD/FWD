@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import SmartCTA from '../components/interactive/SmartCTA.astro';
 import FreshnessBadge from '../components/content/FreshnessBadge.astro';
 import MonthlyPlans from '../components/services/MonthlyPlans.astro';
-import { SERVICES, PRICES, PAYMENT_PLANS_OVER, gbp } from '../data/services';
+import { SERVICES, PRICES, PAYMENT_PLANS_OVER, MONTHLY_FROM, SOLO_TERM_MONTHS, gbp } from '../data/services';
 import { servicePages } from '../data/servicePages';
 
 const P = PRICES;
@@ -28,11 +28,6 @@ const priceTable = [
     { label: 'Typical', price: range(P.apps.typicalFrom, P.apps.larger) },
     { label: 'Complex', price: `${gbp(P.apps.larger)}+` },
   ] },
-  { service: SERVICES.hosting, cells: [
-    { label: 'Standard', price: `${gbp(P.hosting.standard)}/mo` },
-    { label: 'Premium', price: `${gbp(P.hosting.premium)}/mo` },
-    { label: 'Enterprise', price: 'Custom' },
-  ] },
   { service: SERVICES.ai, cells: [
     { label: '1-to-1', price: gbp(P.ai.oneToOne) },
     { label: 'Team', price: gbp(P.ai.workshop) },
@@ -47,11 +42,19 @@ const faqs = [
   },
   {
     question: "Do I need to pay upfront?",
-    answer: `Not if you'd rather pay monthly. Websites can be paid monthly from ${gbp(P.monthly.from)} a month with nothing upfront. For one-off projects it's typically 50% upfront and 50% on completion, and larger projects can be split across milestones.`
+    answer: `Not on most monthly plans. Sole traders can have a website from ${gbp(P.monthly.allIn)} a month with nothing upfront, and the plans for established firms start with nothing upfront too. For one-off projects it's typically 50% upfront and 50% on completion, and larger projects can be split across milestones.`
   },
   {
     question: "Are there ongoing costs?",
-    answer: `Hosting and maintenance is optional and starts from ${gbp(P.hosting.standard)}/month. If you prefer to host elsewhere, that's fine.`
+    answer: `Only if you want them. Monthly plans start at ${gbp(MONTHLY_FROM)} a month and include hosting, updates and your Google profile. If you buy a one-off build and prefer to host it elsewhere, that's fine.`
+  },
+  {
+    question: "Which monthly plan is right for me?",
+    answer: `If it's just you, or you and one other, look at the sole trader plans from ${gbp(MONTHLY_FROM)} a month. If you have staff, vans or machines and an existing marketing or admin budget, the plans for established firms start at ${gbp(P.monthly.bronze)} a month. The free scorecard at f-w-d.co.uk/scorecard asks 12 quick questions and recommends one.`
+  },
+  {
+    question: "Is there a minimum term?",
+    answer: `The All-In and Booked plans have a ${SOLO_TERM_MONTHS} month minimum term, because the website is built with nothing upfront. For established firms, the term is agreed before we start. Your domain, content and customer details are always yours.`
   },
   {
     question: "Why are your prices lower than agencies?",
@@ -77,8 +80,8 @@ const faqs = [
 ---
 
 <Layout
-  title="How Much Does a Website Cost? | Transparent Pricing"
-  description="Honest pricing for websites, automation, and custom apps. See exactly what you get at each price point. No hidden fees, no surprises."
+  title={`Website & Monthly Plan Prices | From ${gbp(MONTHLY_FROM)} a Month`}
+  description={`Monthly plans for Norfolk and Suffolk sole traders from ${gbp(MONTHLY_FROM)} a month, and for established firms from ${gbp(P.monthly.bronze)}. Plus fixed prices for websites, automation and apps.`}
 >
 
   <!-- Hero Section -->
@@ -90,7 +93,7 @@ const faqs = [
           Transparent <span class="text-amber-400">Pricing</span>
         </h1>
         <p class="text-xl text-gray-100 mb-8">
-          I believe you should know what you're paying before we start. Here's what everything costs.
+          You should know what you're paying before we start. Pay monthly, or pay once for a fixed price.
         </p>
       </div>
     </div>
@@ -100,19 +103,27 @@ const faqs = [
   <section class="py-20 bg-white">
     <div class="container mx-auto px-6 lg:px-8">
       <div class="max-w-5xl mx-auto">
+        <MonthlyPlans flush />
+      </div>
+    </div>
+  </section>
+
+  <section id="one-off" class="py-20 bg-gray-50 scroll-mt-28">
+    <div class="container mx-auto px-6 lg:px-8">
+      <div class="max-w-5xl mx-auto">
         <div class="text-center mb-12">
           <h2 class="text-4xl font-bold text-slate-900 mb-4">
-            What Everything Costs
+            Or Pay Once
           </h2>
           <p class="text-xl text-gray-600">
-            Straightforward pricing across all services. No hidden fees.
+            Fixed prices for one-off projects. No hidden fees.
           </p>
         </div>
 
         <!-- Pricing Cards -->
         <div class="space-y-8">
           {priceTable.map(({ service, cells }) => (
-            <div class="bg-gray-50 rounded-2xl p-8 border border-gray-100">
+            <div class="bg-white rounded-2xl p-8 border border-gray-100">
               <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
                 <div class="lg:max-w-md">
                   <h3 class="text-2xl font-bold text-slate-900 mb-2">{service.shortName}</h3>
@@ -120,7 +131,7 @@ const faqs = [
                   <div class="flex flex-wrap gap-x-4 gap-y-1 mt-2">
                     <a href={service.href} class="text-ai-purple hover:underline text-sm font-semibold">Learn more &rarr;</a>
                     {service.key === 'websites' && (
-                      <a href="#monthly" class="text-ai-purple hover:underline text-sm font-semibold">Or pay monthly from {gbp(P.monthly.from)} &darr;</a>
+                      <a href="#monthly" class="text-ai-purple hover:underline text-sm font-semibold">Or pay monthly from {gbp(MONTHLY_FROM)} &uarr;</a>
                     )}
                   </div>
                 </div>
@@ -142,13 +153,12 @@ const faqs = [
           ))}
         </div>
 
-        <MonthlyPlans />
       </div>
     </div>
   </section>
 
   <!-- Why Are My Prices Lower? -->
-  <section class="py-16 bg-gray-50">
+  <section class="py-16 bg-white">
     <div class="container mx-auto px-6 lg:px-8">
       <div class="max-w-3xl mx-auto">
         <h2 class="text-3xl font-bold text-slate-900 mb-6">Why Are My Prices Lower?</h2>
@@ -169,7 +179,7 @@ const faqs = [
   </section>
 
   <!-- Comparison Table -->
-  <section class="py-20 bg-white">
+  <section class="py-20 bg-gray-50">
     <div class="container mx-auto px-6 lg:px-8">
       <div class="max-w-4xl mx-auto">
         <div class="text-center mb-12">
@@ -218,7 +228,7 @@ const faqs = [
   </section>
 
   <!-- FAQ Section -->
-  <section class="py-20 bg-gray-50">
+  <section class="py-20 bg-white">
     <div class="container mx-auto px-6 lg:px-8">
       <div class="max-w-3xl mx-auto">
         <div class="text-center mb-12">

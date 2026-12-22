@@ -32,11 +32,12 @@ Sam works with all kinds of businesses, but knows two industries from the inside
 ## Services
 
 - **Professional Websites**: Fast, mobile-friendly websites from ${gbp(P.websites.starter)}
-- **Pay monthly**: A website with nothing to pay upfront from ${gbp(P.monthly.from)}/month, with marketing and longer-term growth support as the client wants it.
+- **Monthly plans for sole traders**: Essential ${gbp(P.monthly.essential.setup)} setup + ${gbp(P.monthly.essential.monthly)}/month, All-In ${gbp(P.monthly.allIn)}/month or Booked ${gbp(P.monthly.booked)}/month with nothing upfront. Website, hosting, updates and Google Business Profile care. [Pricing](https://f-w-d.co.uk/pricing#sole-traders)
+- **Monthly plans for established firms**: Bronze ${gbp(P.monthly.bronze)}, Silver ${gbp(P.monthly.silver)} and Gold ${gbp(P.monthly.gold)} a month, plus Staff AI Helpers (${gbp(P.monthly.staffAi.setup)} setup + ${gbp(P.monthly.staffAi.monthly)}/month) and Make Your Business Saleable (${gbp(P.monthly.saleable)}/month). [Pricing](https://f-w-d.co.uk/pricing#established)
+- **Free scorecard**: 12 questions that score a local business's online presence and recommend a plan. [Scorecard](https://f-w-d.co.uk/scorecard)
 - **Business Process Automation**: Automate invoicing, emails, data entry from ${gbp(P.automation.simple)}
 - **Custom App Development**: Booking systems, customer portals, iOS and Android apps from ${gbp(P.apps.smaller)}
 - **AI Training**: Hands-on ChatGPT and Claude training for businesses in Norwich and Norfolk, in person or over video, from ${gbp(P.ai.oneToOne)}
-- **Hosting & Maintenance**: Backups, security updates, support from ${gbp(P.hosting.standard)}/month
 
 ## Location
 

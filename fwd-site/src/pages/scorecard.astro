@@ -1,0 +1,34 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Scorecard from '../components/conversion/Scorecard.tsx';
+---
+
+<Layout
+  title="Free 2 Minute Local Business Scorecard | Norfolk & Suffolk"
+  description="Answer 12 quick questions to see where your business is losing local enquiries and admin time, and what to fix first. Free, for Norfolk and Suffolk businesses."
+>
+  <section class="relative py-16 bg-slate-900">
+    <div class="absolute inset-0 bg-ai-mesh opacity-20"></div>
+    <div class="container relative z-10 mx-auto px-6 lg:px-8">
+      <div class="max-w-3xl mx-auto text-center text-white">
+        <h1 class="text-4xl lg:text-5xl font-bold mb-5">
+          The 2 Minute <span class="text-amber-400">Business Scorecard</span>
+        </h1>
+        <p class="text-lg text-gray-100">
+          12 quick questions. See where you are losing local enquiries and admin time, and what to fix first for the quickest payback.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12 bg-gray-50">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-3xl mx-auto">
+        <Scorecard client:load />
+        <p class="mt-10 text-center text-sm text-gray-500">
+          Built by Sam Fowler at FWD Thinking Solutions, Norwich. Your answers stay in your browser unless you choose to send them.
+        </p>
+      </div>
+    </div>
+  </section>
+</Layout>

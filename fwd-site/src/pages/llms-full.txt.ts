@@ -1,6 +1,19 @@
 // Full plain-text summary of FWD for AI assistants.
 // Served at /llms-full.txt. Prices come from src/data/services.ts, so they stay in step with the site.
-import { PRICES as P, gbp } from '../data/services';
+import { PRICES as P, MONTHLY_FROM, TRACKS, TRACK_ORDER, gbp } from '../data/services';
+
+// The monthly plans, written out from the same data the pricing page uses.
+const monthlyPlans = TRACK_ORDER.map(id => {
+  const track = TRACKS[id];
+  const line = (plan: (typeof track.plans)[number]) =>
+    `- **${plan.name} (${gbp(plan.monthly)}/month; ${plan.terms})**: ${plan.bestFor} Includes: ${plan.includes.join('; ')}.`;
+  return [
+    `**${track.heading}.** ${track.intro}`,
+    ...track.plans.map(line),
+    ...(track.packages ?? []).map(line),
+    track.footnote,
+  ].join('\n');
+}).join('\n\n');
 
 const body = `# FWD Thinking Solutions: Full Details
 
@@ -46,7 +59,7 @@ Norfolk examples: Salon 64, a hair salon in Dereham (https://f-w-d.co.uk/blog/bu
 - **Professional (${gbp(P.websites.professional)})**: Up to 10 pages, custom design, advanced SEO, blog/news section, 3 week delivery
 - **Bespoke (${gbp(P.websites.bespoke)}+)**: Unlimited pages, bespoke design, full SEO, e-commerce ready, custom integrations
 
-**Or pay monthly, with nothing upfront (from ${gbp(P.monthly.from)}/month):** Starts with a website, hosting, updates and small changes each month. Clients can add marketing (Google Business Profile, reviews, fresh content) and, if they want, a longer-term growth partnership where Sam is invested in how the business does. What's included and the fee are agreed with each client. The client's domain and content are always theirs.
+**Or pay monthly, from ${gbp(MONTHLY_FROM)}/month.** See Monthly Plans below.
 
 **What's included:** Mobile responsive design, SEO optimisation, fast loading, SSL security, content management, custom design to match your brand.
 
@@ -92,16 +105,11 @@ Hands-on training in ChatGPT, Claude and other AI tools for businesses in Norwic
 
 Example: on Hoofflix, Sam set up the founder's AI assistant so he can draft articles and courses by talking them through; everything lands as a draft and nothing goes live without a person pressing Publish (https://f-w-d.co.uk/blog/building-hoofflix). Cost guide: https://f-w-d.co.uk/blog/how-much-does-ai-cost-small-business-uk
 
-### Hosting & Maintenance (from ${gbp(P.hosting.standard)}/month)
+### Monthly Plans (from ${gbp(MONTHLY_FROM)}/month)
 
-Reliable hosting with ongoing support.
+Two tracks, so a sole trader and an established firm each see plans priced for them. Page: https://f-w-d.co.uk/pricing#monthly. A free 12 question scorecard recommends one: https://f-w-d.co.uk/scorecard
 
-**Plans:**
-- **Standard (${gbp(P.hosting.standard)}/month)**: For small websites. Daily backups, SSL, security updates, performance monitoring, email support, monthly reports
-- **Premium (${gbp(P.hosting.premium)}/month)**: For business websites. Everything in Standard plus priority support, performance optimisation, 2 content updates a month, uptime monitoring, weekly reports
-- **Enterprise (custom pricing)**: For high-traffic sites, with dedicated resources
-
-No contracts, cancel anytime. Free migration from other hosts.
+${monthlyPlans}
 
 ## Portfolio
 
@@ -153,7 +161,7 @@ Based in Norwich, Norfolk, United Kingdom. Working with businesses across the UK
 ## Frequently Asked Questions
 
 **How much does a website cost?**
-Websites start from ${gbp(P.websites.starter)} for a simple 5-page site. Most business websites fall in the ${gbp(P.websites.professional)} range. Bespoke projects with e-commerce or complex features start from ${gbp(P.websites.bespoke)}. Or pay monthly with nothing upfront, from ${gbp(P.monthly.from)}/month.
+Websites start from ${gbp(P.websites.starter)} for a simple 5-page site. Most business websites fall in the ${gbp(P.websites.professional)} range. Bespoke projects with e-commerce or complex features start from ${gbp(P.websites.bespoke)}. Or pay monthly, from ${gbp(MONTHLY_FROM)}/month for sole traders and ${gbp(P.monthly.bronze)}/month for established firms.
 
 **How long does it take to build a website?**
 Typically 2-4 weeks depending on the size and complexity of the project.
@@ -165,7 +173,7 @@ Yes. I build cross-platform mobile apps for iOS and Android, as well as web appl
 Most repetitive tasks can be automated. Common examples include invoicing, email follow-ups, data entry between systems, and scheduling. Simple automations start from ${gbp(P.automation.simple)}.
 
 **Do you offer hosting for existing websites?**
-Yes. I can host websites I didn't build. Free migration is included with all hosting plans.
+Yes. A website I didn't build can move onto a monthly plan, and I move it over for you.
 
 **Will I own the code?**
 Yes. You get full source code ownership with every project. No vendor lock-in.

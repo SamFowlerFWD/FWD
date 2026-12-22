@@ -7,7 +7,7 @@
 import Layout from '../layouts/Layout.astro';
 import ProjectCard from '../components/hub/ProjectCard.astro';
 import { projects } from '../data/projects';
-import { PRICES as P, gbp, serviceList, fromPrice } from '../data/services';
+import { PRICES as P, MONTHLY_FROM, gbp, serviceList, fromPrice } from '../data/services';
 import { BUSINESS_ID, SAM_ID, SITE } from '../lib/schema';
 
 const path = '/web-design-norfolk-suffolk';
@@ -23,7 +23,7 @@ const prices = [
   { label: 'Starter', price: gbp(P.websites.starter), text: 'Up to five pages, set up for Google, with a contact form. Usually ready in about two weeks.' },
   { label: 'Professional', price: gbp(P.websites.professional), text: 'Up to ten pages, a design made for your business, a blog and proper SEO. Usually ready in about three weeks.' },
   { label: 'Bespoke', price: `From ${gbp(P.websites.bespoke)}`, text: 'Online shops, bookings, customer logins and connections to the systems you already use.' },
-  { label: 'Pay monthly', price: `From ${gbp(P.monthly.from)}/month`, text: 'Nothing to pay upfront. Your website, hosting and small changes each month.' },
+  { label: 'Pay monthly', price: `From ${gbp(MONTHLY_FROM)}/month`, text: `Sole traders from ${gbp(MONTHLY_FROM)} a month, established firms from ${gbp(P.monthly.bronze)}. Website, hosting and your Google profile looked after.` },
 ];
 
 const faqs = [
@@ -41,7 +41,7 @@ const faqs = [
   },
   {
     question: 'How much does a website cost?',
-    answer: `Websites start at ${gbp(P.websites.starter)} for a simple site of up to five pages. Most clients choose the Professional package at ${gbp(P.websites.professional)}, and bespoke builds with shops or bookings start at ${gbp(P.websites.bespoke)}. You can also pay monthly from ${gbp(P.monthly.from)} with nothing upfront. Every project gets a fixed price before any work starts.`,
+    answer: `Websites start at ${gbp(P.websites.starter)} for a simple site of up to five pages. Most clients choose the Professional package at ${gbp(P.websites.professional)}, and bespoke builds with shops or bookings start at ${gbp(P.websites.bespoke)}. You can also pay monthly: sole traders from ${gbp(MONTHLY_FROM)} a month, and established firms from ${gbp(P.monthly.bronze)}. Every project gets a fixed price before any work starts.`,
   },
   {
     question: 'How long does a website take to build?',
@@ -53,7 +53,7 @@ const faqs = [
   },
   {
     question: 'Can you host and look after my website?',
-    answer: `Yes. Hosting and maintenance starts at ${gbp(P.hosting.standard)} a month, with daily backups, security updates, monitoring and support. If you'd rather host it yourself, that's fine too. There's no lock-in.`,
+    answer: `Yes. Every monthly plan includes hosting, security, backups and updates, from ${gbp(MONTHLY_FROM)} a month. If you'd rather host it yourself, that's fine too.`,
   },
   {
     question: 'Do I own my website?',
